@@ -1,0 +1,168 @@
+{% extends "admin/layout.html" %}
+
+{% block page_title %}Review Request{% endblock %}
+
+{% block page_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Request Details -->
+        <div class="card custom-card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">{{ req.request_id }}</h5>
+                    <small class="text-muted">Submitted {{ req.created_at|timeago }}</small>
+                </div>
+                <span class="status-badge status-{{ req.status }} fs-6">{{ req.status|title }}</span>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Leave Type</label>
+                        {% set leave_info = leave_types.get(req.leave_type, {}) %}
+                        <p class="fw-semibold">
+                            <i class="bi {{ leave_info.get('icon', 'bi-calendar') }} text-{{ leave_info.get('color', 'primary') }} me-2"></i>
+                            {{ leave_info.get('name', req.leave_type) }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Duration</label>
+                        <p class="fw-semibold">
+                            {{ req.start_date|dateformat('%d %b %Y') }} - {{ req.end_date|dateformat('%d %b %Y') }}
+                            <span class="badge bg-primary ms-2">{{ req.total_days|int }} day(s)</span>
+                        </p>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted small">Reason</label>
+                        <p>{{ req.reason }}</p>
+                    </div>
+                </div>
+                
+                {% if balance %}
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Leave Balance:</strong> {{ balance.available_days|int }} days available out of {{ balance.total_days|int }} total
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if req.status == 'pending' %}
+            <div class="card-footer">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Remarks (optional for approval, required for rejection)</label>
+                        <textarea class="form-control" id="remarks" rows="2" placeholder="Add your remarks here..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <div class="d-flex gap-2">
+                            <form action="{{ url_for('admin.approve_request', request_id=req.id) }}" method="POST" class="d-inline" id="approveForm">
+                                <input type="hidden" name="remarks" id="approveRemarks">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="bi bi-check-lg me-2"></i>Approve
+                                </button>
+                            </form>
+                            <form action="{{ url_for('admin.reject_request', request_id=req.id) }}" method="POST" class="d-inline" id="rejectForm">
+                                <input type="hidden" name="remarks" id="rejectRemarks">
+                                <button type="submit" class="btn btn-danger btn-lg">
+                                    <i class="bi bi-x-lg me-2"></i>Reject
+                                </button>
+                            </form>
+                            <a href="{{ url_for('admin.pending_requests') }}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-arrow-left me-2"></i>Back
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card-footer">
+                <div class="approval-info">
+                    <strong>{{ req.status|title }} by:</strong> 
+                    {{ req.approver.full_name if req.approver else 'Manager' }}
+                    on {{ req.approval_date|dateformat('%d %b %Y') }}
+                    {% if req.approval_remarks %}
+                    <p class="mb-0 mt-2 fst-italic">"{{ req.approval_remarks }}"</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Generated Letter -->
+        {% if req.generated_letter %}
+        <div class="card custom-card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-text me-2"></i>Leave Letter</h5>
+            </div>
+            <div class="card-body">
+                <div class="letter-preview">{{ req.generated_letter }}</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Employee Info -->
+        <div class="card custom-card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-person me-2"></i>Employee Details</h6>
+            </div>
+            <div class="card-body text-center">
+                <div class="profile-avatar mx-auto mb-3">
+                    {{ req.employee.initials }}
+                </div>
+                <h5>{{ req.employee.full_name }}</h5>
+                <p class="text-muted mb-1">{{ req.employee.designation or 'Employee' }}</p>
+                <p class="text-primary mb-0">{{ req.employee.department }}</p>
+                <hr>
+                <small class="text-muted">
+                    <i class="bi bi-person-badge me-1"></i>{{ req.employee.employee_id }}
+                </small>
+            </div>
+        </div>
+        
+        <!-- Recent Leaves -->
+        <div class="card custom-card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Leaves</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_leaves %}
+                <div class="list-group list-group-flush">
+                    {% for leave in recent_leaves %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>{{ leave.leave_type|title }}</span>
+                            <span class="status-badge status-{{ leave.status }} small">{{ leave.status }}</span>
+                        </div>
+                        <small class="text-muted">{{ leave.start_date|dateformat('%d %b') }} - {{ leave.end_date|dateformat('%d %b %Y') }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <small class="text-muted">No previous leaves</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script>
+document.getElementById('approveForm').addEventListener('submit', function(e) {
+    document.getElementById('approveRemarks').value = document.getElementById('remarks').value;
+});
+
+document.getElementById('rejectForm').addEventListener('submit', function(e) {
+    const remarks = document.getElementById('remarks').value;
+    if (!remarks.trim()) {
+        e.preventDefault();
+        alert('Please provide a reason for rejection.');
+        return;
+    }
+    document.getElementById('rejectRemarks').value = remarks;
+});
+</script>
+{% endblock %}

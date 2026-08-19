@@ -1,0 +1,125 @@
+{% extends "employee/layout.html" %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block page_content %}
+<!-- Welcome Section with Gradient Background -->
+<div class="employee-welcome-section">
+    <div class="welcome-content">
+        <div class="welcome-text">
+            <span class="welcome-greeting">Good {{ 'Morning' if now().hour < 12 else 'Afternoon' if now().hour < 17 else 'Evening' }},</span>
+            <h1 class="welcome-name">{{ current_user.first_name }} {{ current_user.last_name }}</h1>
+            <p class="welcome-subtitle">Manage your time off and stay connected with your team</p>
+        </div>
+        <div class="welcome-action">
+            <a href="{{ url_for('employee.apply_leave') }}" class="btn-apply-leave">
+                <span class="btn-icon"><i class="bi bi-plus-lg"></i></span>
+                <span class="btn-text">Request Leave</span>
+            </a>
+        </div>
+    </div>
+    <div class="welcome-decoration">
+        <div class="decoration-circle circle-1"></div>
+        <div class="decoration-circle circle-2"></div>
+        <div class="decoration-circle circle-3"></div>
+    </div>
+</div>
+
+<!-- Quick Stats Row -->
+<div class="quick-stats-row">
+    <div class="quick-stat-card stat-available">
+        <div class="stat-visual">
+            <svg class="stat-ring" viewBox="0 0 36 36">
+                <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                <path class="ring-progress" stroke-dasharray="{{ (total_available / 30 * 100)|int }}, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            </svg>
+            <div class="stat-number">{{ total_available|int }}</div>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Available Days</span>
+            <span class="stat-sublabel">Ready to use</span>
+        </div>
+    </div>
+    
+    <div class="quick-stat-card stat-pending">
+        <div class="stat-visual">
+            <div class="stat-icon-wrapper">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="stat-number">{{ pending_leaves }}</div>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Pending</span>
+            <span class="stat-sublabel">Awaiting approval</span>
+        </div>
+    </div>
+    
+    <div class="quick-stat-card stat-approved">
+        <div class="stat-visual">
+            <div class="stat-icon-wrapper">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+            <div class="stat-number">{{ approved_leaves }}</div>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Approved</span>
+            <span class="stat-sublabel">This year</span>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Section -->
+<div class="section-header mt-4">
+    <h2 class="section-title">
+        <i class="bi bi-activity"></i>
+        Recent Requests
+    </h2>
+    <a href="{{ url_for('employee.leave_history') }}" class="section-link">
+        View History <i class="bi bi-arrow-right"></i>
+    </a>
+</div>
+
+<div class="recent-requests-container">
+    {% if recent_requests %}
+    <div class="requests-list">
+        {% for leave in recent_requests[:5] %}
+        {% set leave_info = leave_types.get(leave.leave_type, {}) %}
+        <div class="request-item">
+            <div class="request-icon request-{{ leave.status }}">
+                <i class="bi {% if leave.status == 'approved' %}bi-check-lg{% elif leave.status == 'pending' %}bi-hourglass-split{% elif leave.status == 'rejected' %}bi-x-lg{% else %}bi-dash{% endif %}"></i>
+            </div>
+            <div class="request-details">
+                <div class="request-type">
+                    <span class="type-badge type-{{ leave_info.get('color', 'primary') }}">
+                        {{ leave_info.get('name', leave.leave_type) }}
+                    </span>
+                    <span class="request-days">{{ leave.total_days|int }} day{{ 's' if leave.total_days|int > 1 else '' }}</span>
+                </div>
+                <div class="request-dates">
+                    <i class="bi bi-calendar3"></i>
+                    {{ leave.start_date|dateformat }} {% if leave.start_date != leave.end_date %}- {{ leave.end_date|dateformat }}{% endif %}
+                </div>
+            </div>
+            <div class="request-status">
+                <span class="status-pill status-{{ leave.status }}">{{ leave.status|title }}</span>
+            </div>
+            <a href="{{ url_for('employee.view_leave', leave_id=leave.id) }}" class="request-action">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-requests">
+        <div class="empty-illustration">
+            <i class="bi bi-calendar2-x"></i>
+        </div>
+        <h4>No Leave Requests Yet</h4>
+        <p>Start by requesting your first leave</p>
+        <a href="{{ url_for('employee.apply_leave') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>Request Leave
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

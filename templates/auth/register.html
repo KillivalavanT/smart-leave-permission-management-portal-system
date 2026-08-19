@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="split-auth-wrapper">
+    <!-- Left Side - Showcase -->
+    <div class="auth-showcase">
+        <div class="showcase-content">
+            <div class="showcase-header">
+                <div class="brand-icon">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+                <h1>LPM Portal</h1>
+                <p>Employee Registration</p>
+            </div>
+
+            <!-- Benefits Animation -->
+            <div class="workflow-animation">
+                <div class="workflow-step active" id="step-1">
+                    <div class="step-icon"><i class="bi bi-lightning-charge"></i></div>
+                    <div class="step-content">
+                        <h4>Quick Registration</h4>
+                        <p>Get started in just 2 minutes</p>
+                    </div>
+                    <div class="step-line"></div>
+                </div>
+                <div class="workflow-step" id="step-2">
+                    <div class="step-icon"><i class="bi bi-calendar-check"></i></div>
+                    <div class="step-content">
+                        <h4>Easy Leave Apply</h4>
+                        <p>Apply for leaves with one click</p>
+                    </div>
+                    <div class="step-line"></div>
+                </div>
+                <div class="workflow-step" id="step-3">
+                    <div class="step-icon"><i class="bi bi-bell"></i></div>
+                    <div class="step-content">
+                        <h4>Instant Notifications</h4>
+                        <p>Get real-time status updates</p>
+                    </div>
+                    <div class="step-line"></div>
+                </div>
+                <div class="workflow-step" id="step-4">
+                    <div class="step-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+                    <div class="step-content">
+                        <h4>Download Letters</h4>
+                        <p>Get AI-generated leave letters</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Elements -->
+        <div class="floating-elements">
+            <div class="float-card float-card-1">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Verified Account</span>
+            </div>
+            <div class="float-card float-card-2">
+                <i class="bi bi-shield-check"></i>
+                <span>Secure & Safe</span>
+            </div>
+            <div class="float-card float-card-3">
+                <i class="bi bi-clock-history"></i>
+                <span>24/7 Access</span>
+            </div>
+        </div>
+
+        <div class="showcase-footer">
+            <p>Join thousands of employees using LPM Portal</p>
+        </div>
+    </div>
+
+    <!-- Right Side - Register Form -->
+    <div class="auth-form-side">
+        <div class="auth-form-container" style="max-width: 450px;">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <!-- Header -->
+            <div class="login-header">
+                <h2><i class="bi bi-person-plus me-2"></i>Create Account</h2>
+                <p>Register as a new employee</p>
+            </div>
+
+            <!-- Register Form -->
+            <form method="POST" action="{{ url_for('auth.register') }}" class="login-form">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="first_name">First Name</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-person"></i>
+                                <input type="text" class="form-control" id="first_name" name="first_name" 
+                                       placeholder="John" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="last_name">Last Name</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-person"></i>
+                                <input type="text" class="form-control" id="last_name" name="last_name" 
+                                       placeholder="Doe" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Work Email</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-envelope"></i>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               placeholder="john@company.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-phone"></i>
+                        <input type="tel" class="form-control" id="phone" name="phone" 
+                               placeholder="+91 9876543210">
+                    </div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="department">Department</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-building"></i>
+                                <select class="form-control" id="department" name="department" required style="padding-left: 2.75rem;">
+                                    <option value="">Select</option>
+                                    {% for dept in departments %}
+                                    <option value="{{ dept }}">{{ dept }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label for="designation">Designation</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-briefcase"></i>
+                                <input type="text" class="form-control" id="designation" name="designation" 
+                                       placeholder="Engineer">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock"></i>
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="Min 8 characters" minlength="8" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                            <i class="bi bi-eye" id="password-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock-fill"></i>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                               placeholder="Re-enter password" minlength="8" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('confirm_password')">
+                            <i class="bi bi-eye" id="confirm_password-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="terms" required>
+                    <label class="form-check-label small text-muted" for="terms">
+                        I agree to the <a href="#" class="text-primary">Terms & Conditions</a>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <span>Create Account</span>
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- Login Link -->
+            <div class="register-section">
+                <p>Already have an account?</p>
+                <a href="{{ url_for('auth.login') }}" class="register-link">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Sign In</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = document.getElementById(fieldId + '-icon');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+
+// Animate workflow steps
+function animateWorkflow() {
+    const steps = document.querySelectorAll('.workflow-step');
+    let currentStep = 0;
+    
+    function showStep() {
+        steps.forEach((step, index) => {
+            step.classList.remove('active', 'completed');
+            if (index < currentStep) {
+                step.classList.add('completed');
+            } else if (index === currentStep) {
+                step.classList.add('active');
+            }
+        });
+        
+        currentStep = (currentStep + 1) % (steps.length + 1);
+        if (currentStep === 0) {
+            setTimeout(showStep, 1000);
+        }
+    }
+    
+    showStep();
+    setInterval(showStep, 2000);
+}
+
+document.addEventListener('DOMContentLoaded', animateWorkflow);
+</script>
+{% endblock %}

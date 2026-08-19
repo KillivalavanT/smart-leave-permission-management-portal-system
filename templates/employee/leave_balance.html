@@ -1,0 +1,63 @@
+{% extends "employee/layout.html" %}
+
+{% block page_title %}Leave Balance{% endblock %}
+
+{% block page_content %}
+<!-- Page Header -->
+<div class="page-header-section">
+    <div class="page-header-content">
+        <h1 class="page-header-title">Leave Balance</h1>
+        <p class="page-header-subtitle">Track your available leave days for {{ current_year if current_year else 2026 }}</p>
+    </div>
+</div>
+
+<!-- Usage Summary Table -->
+<div class="summary-card">
+    <div class="summary-card-header">
+        <div class="summary-header-icon">
+            <i class="bi bi-bar-chart-fill"></i>
+        </div>
+        <h2 class="summary-card-title">Usage Summary</h2>
+    </div>
+    <div class="summary-card-body">
+        <div class="summary-table-wrapper">
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>Leave Type</th>
+                        <th class="text-center">Total</th>
+                        <th class="text-center">Used</th>
+                        <th class="text-center">Available</th>
+                        <th>Progress</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for balance in balances %}
+                    {% set leave_info = leave_types.get(balance.leave_type, {}) %}
+                    <tr>
+                        <td>
+                            <div class="leave-type-cell">
+                                <span class="leave-type-dot dot-{{ leave_info.get('color', 'primary') }}"></span>
+                                {{ leave_info.get('name', balance.leave_type) }}
+                            </div>
+                        </td>
+                        <td class="text-center">{{ balance.total_days|int }}</td>
+                        <td class="text-center"><span class="text-danger">{{ balance.used_days|int }}</span></td>
+                        <td class="text-center"><span class="text-success fw-bold">{{ balance.available_days|int }}</span></td>
+                        <td>
+                            <div class="table-progress-wrapper">
+                                <div class="table-progress-track">
+                                    <div class="table-progress-bar bar-{{ leave_info.get('color', 'primary') }}" 
+                                         style="width: {{ balance.usage_percentage }}%"></div>
+                                </div>
+                                <span class="table-progress-text">{{ balance.usage_percentage }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

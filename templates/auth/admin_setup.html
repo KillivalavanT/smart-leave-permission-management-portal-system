@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-container setup-page">
+    <div class="auth-form-container mx-auto">
+        <div class="auth-form-wrapper">
+            <div class="auth-header text-center">
+                <div class="setup-icon">
+                    <i class="bi bi-gear-wide-connected"></i>
+                </div>
+                <h2>Initial Setup</h2>
+                <p>Create the first administrator account</p>
+            </div>
+            
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                <strong>First Time Setup:</strong> Enter the setup code provided by your system administrator to create the first manager account.
+            </div>
+            
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+            
+            <form method="POST" action="{{ url_for('auth.admin_setup') }}" class="auth-form">
+                <div class="form-floating mb-3">
+                    <input type="password" class="form-control" id="secret_code" name="secret_code" 
+                           placeholder="Setup Code" required>
+                    <label for="secret_code"><i class="bi bi-key me-2"></i>Setup Secret Code</label>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="first_name" name="first_name" 
+                                   placeholder="First Name" required>
+                            <label for="first_name">First Name</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="last_name" name="last_name" 
+                                   placeholder="Last Name" required>
+                            <label for="last_name">Last Name</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-floating mb-3">
+                    <input type="email" class="form-control" id="email" name="email" 
+                           placeholder="admin@company.com" required>
+                    <label for="email"><i class="bi bi-envelope me-2"></i>Admin Email</label>
+                </div>
+                
+                <div class="form-floating mb-3">
+                    <input type="password" class="form-control" id="password" name="password" 
+                           placeholder="Password" minlength="8" required>
+                    <label for="password"><i class="bi bi-lock me-2"></i>Password</label>
+                </div>
+                
+                <div class="form-floating mb-4">
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                           placeholder="Confirm Password" minlength="8" required>
+                    <label for="confirm_password"><i class="bi bi-lock-fill me-2"></i>Confirm Password</label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="bi bi-shield-check me-2"></i>Create Admin Account
+                </button>
+            </form>
+            
+            <div class="auth-footer mt-4">
+                <a href="{{ url_for('auth.admin_login') }}" class="back-link">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Admin Login
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

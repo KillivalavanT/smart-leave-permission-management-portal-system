@@ -1,0 +1,112 @@
+{% extends "employee/layout.html" %}
+
+{% block page_title %}My Profile{% endblock %}
+
+{% block page_content %}
+<!-- Profile Header -->
+<div class="profile-simple-header">
+    <div class="profile-avatar-section">
+        <div class="profile-avatar-wrapper">
+            <div class="profile-avatar-circle">
+                {% if current_user.avatar %}
+                <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar) }}" alt="Profile Photo" class="avatar-img">
+                {% else %}
+                {{ current_user.initials }}
+                {% endif %}
+            </div>
+            <label for="avatarUpload" class="avatar-edit-btn" title="Change Photo">
+                <i class="bi bi-camera-fill"></i>
+            </label>
+        </div>
+        <div class="profile-basic-info">
+            <h2>{{ current_user.full_name }}</h2>
+            <p class="profile-designation">{{ current_user.designation or 'Employee' }}</p>
+            <span class="profile-dept-badge">{{ current_user.department }}</span>
+        </div>
+    </div>
+    <div class="profile-id-info">
+        <span class="emp-id">ID: {{ current_user.employee_id }}</span>
+        <span class="join-date">Joined {{ current_user.created_at|dateformat('%b %Y') }}</span>
+    </div>
+</div>
+
+<!-- Hidden Photo Upload Form -->
+<form id="avatarForm" method="POST" action="{{ url_for('employee.upload_avatar') }}" enctype="multipart/form-data" style="display: none;">
+    <input type="file" id="avatarUpload" name="avatar" accept="image/*" onchange="this.form.submit()">
+</form>
+
+<!-- Profile Content -->
+<div class="profile-simple-grid">
+    <!-- Contact Info -->
+    <div class="profile-simple-card">
+        <h3><i class="bi bi-person-lines-fill"></i> Contact Info</h3>
+        <div class="profile-info-list">
+            <div class="info-row">
+                <span class="label">Email</span>
+                <span class="value">{{ current_user.email }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Phone</span>
+                <span class="value">{{ current_user.phone or 'Not provided' }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Department</span>
+                <span class="value">{{ current_user.department }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Designation</span>
+                <span class="value">{{ current_user.designation or 'Not specified' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Form -->
+    <div class="profile-simple-card">
+        <h3><i class="bi bi-pencil-square"></i> Edit Profile</h3>
+        <form method="POST" action="{{ url_for('employee.profile') }}">
+            <div class="form-row">
+                <div class="form-col">
+                    <label>First Name</label>
+                    <input type="text" class="form-control" value="{{ current_user.first_name }}" disabled>
+                </div>
+                <div class="form-col">
+                    <label>Last Name</label>
+                    <input type="text" class="form-control" value="{{ current_user.last_name }}" disabled>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-col">
+                    <label>Phone Number</label>
+                    <input type="tel" class="form-control" name="phone" value="{{ current_user.phone or '' }}" placeholder="+91 9876543210">
+                </div>
+                <div class="form-col">
+                    <label>Designation</label>
+                    <input type="text" class="form-control" name="designation" value="{{ current_user.designation or '' }}" placeholder="e.g. Software Engineer">
+                </div>
+            </div>
+            
+            <h4 class="section-title"><i class="bi bi-shield-lock"></i> Change Password</h4>
+            <div class="form-row three-cols">
+                <div class="form-col">
+                    <label>Current Password</label>
+                    <input type="password" class="form-control" name="current_password" placeholder="••••••••">
+                </div>
+                <div class="form-col">
+                    <label>New Password</label>
+                    <input type="password" class="form-control" name="new_password" minlength="8" placeholder="••••••••">
+                </div>
+                <div class="form-col">
+                    <label>Confirm Password</label>
+                    <input type="password" class="form-control" name="confirm_password" placeholder="••••••••">
+                </div>
+            </div>
+            
+            <div class="form-submit">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

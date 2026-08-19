@@ -1,0 +1,244 @@
+{% extends "admin/layout.html" %}
+
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block page_content %}
+<!-- Date Range Filter -->
+<div class="card custom-card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">From Date</label>
+                <input type="date" class="form-control" name="from_date" value="{{ request.args.get('from_date', '') }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">To Date</label>
+                <input type="date" class="form-control" name="to_date" value="{{ request.args.get('to_date', '') }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Department</label>
+                <select class="form-select" name="department">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept }}" {% if request.args.get('department') == dept %}selected{% endif %}>{{ dept }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel me-2"></i>Apply Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card custom-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-2">Total Requests</h6>
+                        <h3 class="mb-0">{{ stats.total_requests }}</h3>
+                    </div>
+                    <div class="stat-icon bg-primary-subtle">
+                        <i class="bi bi-file-text text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card custom-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-2">Approved</h6>
+                        <h3 class="mb-0 text-success">{{ stats.approved }}</h3>
+                    </div>
+                    <div class="stat-icon bg-success-subtle">
+                        <i class="bi bi-check-circle text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card custom-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-2">Rejected</h6>
+                        <h3 class="mb-0 text-danger">{{ stats.rejected }}</h3>
+                    </div>
+                    <div class="stat-icon bg-danger-subtle">
+                        <i class="bi bi-x-circle text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card custom-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-2">Total Days Off</h6>
+                        <h3 class="mb-0">{{ stats.total_days }}</h3>
+                    </div>
+                    <div class="stat-icon bg-info-subtle">
+                        <i class="bi bi-calendar-range text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Leave Type Distribution -->
+    <div class="col-lg-6">
+        <div class="card custom-card h-100">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Leave Type Distribution</h6>
+            </div>
+            <div class="card-body">
+                {% for type_stat in stats.by_type %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>{{ type_stat.type|title }}</span>
+                        <span class="text-muted">{{ type_stat.count }} ({{ type_stat.percentage }}%)</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar" style="width: {{ type_stat.percentage }}%"></div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">No data available</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Department-wise Distribution -->
+    <div class="col-lg-6">
+        <div class="card custom-card h-100">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-building me-2"></i>Department-wise Leave</h6>
+            </div>
+            <div class="card-body">
+                {% for dept_stat in stats.by_department %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>{{ dept_stat.department or 'Unassigned' }}</span>
+                        <span class="text-muted">{{ dept_stat.count }} requests</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-info" style="width: {{ dept_stat.percentage }}%"></div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">No data available</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Trend -->
+    <div class="col-12">
+        <div class="card custom-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-graph-up me-2"></i>Monthly Leave Trend</h6>
+                <small class="text-muted">Last 6 months</small>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Month</th>
+                                <th>Total Requests</th>
+                                <th>Approved</th>
+                                <th>Rejected</th>
+                                <th>Days Off</th>
+                                <th>Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for month in stats.monthly_trend %}
+                            <tr>
+                                <td><strong>{{ month.name }}</strong></td>
+                                <td>{{ month.total }}</td>
+                                <td><span class="text-success">{{ month.approved }}</span></td>
+                                <td><span class="text-danger">{{ month.rejected }}</span></td>
+                                <td>{{ month.days }}</td>
+                                <td>
+                                    <div class="progress" style="height: 6px; width: 100px;">
+                                        <div class="progress-bar" style="width: {{ month.percentage }}%"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">No data available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Leave Takers -->
+    <div class="col-lg-6">
+        <div class="card custom-card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-people me-2"></i>Top Leave Takers</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for emp in stats.top_leave_takers %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-circle avatar-sm me-3">{{ emp.initials }}</div>
+                            <div>
+                                <h6 class="mb-0">{{ emp.name }}</h6>
+                                <small class="text-muted">{{ emp.department }}</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">{{ emp.days }} days</span>
+                    </div>
+                    {% else %}
+                    <div class="list-group-item text-center text-muted py-4">No data available</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Options -->
+    <div class="col-lg-6">
+        <div class="card custom-card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-download me-2"></i>Export Reports</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <a href="{{ url_for('admin.reports', export='csv') }}" class="btn btn-outline-success">
+                        <i class="bi bi-file-earmark-excel me-2"></i>Export to CSV
+                    </a>
+                    <a href="{{ url_for('admin.reports', export='pdf') }}" class="btn btn-outline-danger">
+                        <i class="bi bi-file-earmark-pdf me-2"></i>Export to PDF
+                    </a>
+                    <button class="btn btn-outline-primary" onclick="window.print()">
+                        <i class="bi bi-printer me-2"></i>Print Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

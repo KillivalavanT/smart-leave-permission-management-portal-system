@@ -1,0 +1,218 @@
+{% extends "admin/layout.html" %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block page_content %}
+<div class="dashboard-header mb-4">
+    <h2>Welcome, {{ current_user.first_name }}! 👋</h2>
+    <p class="text-muted">Here's your team's leave overview.</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card admin-stat">
+            <div class="stat-icon warning">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ pending_requests }}</h3>
+                <p>Pending Requests</p>
+            </div>
+            <a href="{{ url_for('admin.pending_requests') }}" class="stat-link">View All →</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card admin-stat">
+            <div class="stat-icon info">
+                <i class="bi bi-calendar-x"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ today_on_leave }}</h3>
+                <p>On Leave Today</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card admin-stat">
+            <div class="stat-icon primary">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_employees }}</h3>
+                <p>Total Employees</p>
+            </div>
+            <a href="{{ url_for('admin.employees') }}" class="stat-link">Manage →</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card admin-stat">
+            <div class="stat-icon success">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ monthly_approved }}</h3>
+                <p>Approved This Month</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Leave Status Pie Chart -->
+    <div class="col-lg-4">
+        <div class="card custom-card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-pie-chart-fill me-2"></i>Monthly Leave Status</h5>
+            </div>
+            <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                <div class="chart-donut-container">
+                    <svg viewBox="0 0 200 200" class="donut-chart">
+                        {% set total = monthly_approved + monthly_rejected + pending_requests %}
+                        {% if total > 0 %}
+                        {% set approved_pct = (monthly_approved / total) * 100 %}
+                        {% set rejected_pct = (monthly_rejected / total) * 100 %}
+                        {% set pending_pct = (pending_requests / total) * 100 %}
+                        
+                        <!-- Approved (Green) -->
+                        <circle class="donut-segment" cx="100" cy="100" r="70" 
+                                stroke="#10b981" stroke-width="25" fill="none"
+                                stroke-dasharray="{{ approved_pct * 4.4 }} {{ 440 - (approved_pct * 4.4) }}"
+                                stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
+                        
+                        <!-- Rejected (Red) -->
+                        <circle class="donut-segment" cx="100" cy="100" r="70" 
+                                stroke="#ef4444" stroke-width="25" fill="none"
+                                stroke-dasharray="{{ rejected_pct * 4.4 }} {{ 440 - (rejected_pct * 4.4) }}"
+                                stroke-dashoffset="-{{ approved_pct * 4.4 }}" transform="rotate(-90 100 100)"/>
+                        
+                        <!-- Pending (Orange) -->
+                        <circle class="donut-segment" cx="100" cy="100" r="70" 
+                                stroke="#f59e0b" stroke-width="25" fill="none"
+                                stroke-dasharray="{{ pending_pct * 4.4 }} {{ 440 - (pending_pct * 4.4) }}"
+                                stroke-dashoffset="-{{ (approved_pct + rejected_pct) * 4.4 }}" transform="rotate(-90 100 100)"/>
+                        {% else %}
+                        <circle cx="100" cy="100" r="70" stroke="#e5e7eb" stroke-width="25" fill="none"/>
+                        {% endif %}
+                        
+                        <!-- Center Text -->
+                        <text x="100" y="95" text-anchor="middle" class="donut-center-text">{{ total }}</text>
+                        <text x="100" y="115" text-anchor="middle" class="donut-center-label">Total</text>
+                    </svg>
+                </div>
+                <div class="chart-legend mt-3">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #10b981;"></span>
+                        <span>Approved ({{ monthly_approved }})</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #ef4444;"></span>
+                        <span>Rejected ({{ monthly_rejected }})</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #f59e0b;"></span>
+                        <span>Pending ({{ pending_requests }})</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Department Wise Leave Chart -->
+    <div class="col-lg-4">
+        <div class="card custom-card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart-fill me-2"></i>Department-wise Leaves</h5>
+            </div>
+            <div class="card-body">
+                {% if dept_stats %}
+                <div class="bar-chart-container">
+                    {% for dept, count in dept_stats %}
+                    <div class="bar-item">
+                        <div class="bar-label">{{ dept }}</div>
+                        <div class="bar-wrapper">
+                            <div class="bar-fill" style="width: {{ (count / (dept_stats|map(attribute=1)|max|default(1))) * 100 }}%;">
+                                <span class="bar-value">{{ count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-bar-chart"></i>
+                    <p class="text-muted mb-0">No department data</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions & Stats -->
+    <div class="col-lg-4">
+        <div class="card custom-card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Quick Stats</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="quick-stat-item">
+                    <div class="quick-stat-icon success">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <div class="quick-stat-info">
+                        <span class="quick-stat-label">Approval Rate</span>
+                        <span class="quick-stat-value">
+                            {% if monthly_approved + monthly_rejected > 0 %}
+                            {{ ((monthly_approved / (monthly_approved + monthly_rejected)) * 100)|round|int }}%
+                            {% else %}
+                            0%
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="quick-stat-bar">
+                        <div class="quick-stat-progress bg-success" style="width: {% if monthly_approved + monthly_rejected > 0 %}{{ ((monthly_approved / (monthly_approved + monthly_rejected)) * 100)|round|int }}{% else %}0{% endif %}%;"></div>
+                    </div>
+                </div>
+                <div class="quick-stat-item">
+                    <div class="quick-stat-icon info">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="quick-stat-info">
+                        <span class="quick-stat-label">Employees</span>
+                        <span class="quick-stat-value">{{ total_employees }}</span>
+                    </div>
+                </div>
+                <div class="quick-stat-item">
+                    <div class="quick-stat-icon warning">
+                        <i class="bi bi-calendar-event-fill"></i>
+                    </div>
+                    <div class="quick-stat-info">
+                        <span class="quick-stat-label">On Leave Today</span>
+                        <span class="quick-stat-value">{{ today_on_leave }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card custom-card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning-fill me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('admin.pending_requests') }}" class="btn btn-warning text-start">
+                        <i class="bi bi-inbox-fill me-2"></i>Review Pending ({{ pending_requests }})
+                    </a>
+                    <a href="{{ url_for('admin.employees') }}" class="btn btn-outline-primary text-start">
+                        <i class="bi bi-people-fill me-2"></i>Manage Employees
+                    </a>
+                    <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-secondary text-start">
+                        <i class="bi bi-graph-up me-2"></i>View Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "admin/layout.html" %}
+
+{% block page_title %}Managers{% endblock %}
+
+{% block page_content %}
+<div class="card custom-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Managers</h5>
+        <a href="{{ url_for('admin.add_manager') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Add Manager
+        </a>
+    </div>
+    <div class="card-body p-0">
+        {% if managers.items %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Manager</th>
+                        <th>ID</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Last Login</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mgr in managers.items %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-sm admin-avatar">{{ mgr.initials }}</div>
+                                <div>
+                                    <h6 class="mb-0">{{ mgr.full_name }}</h6>
+                                    <small class="text-muted">{{ mgr.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><code>{{ mgr.employee_id }}</code></td>
+                        <td>{{ mgr.department }}</td>
+                        <td>
+                            {% if mgr.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ mgr.last_login|timeago if mgr.last_login else 'Never' }}</td>
+                        <td>
+                            {% if mgr.id != current_user.id %}
+                            <form action="{{ url_for('admin.delete_manager', mgr_id=mgr.id) }}" 
+                                  method="POST" class="d-inline"
+                                  onsubmit="return confirm('⚠️ WARNING: This will permanently delete manager {{ mgr.full_name }}. This action cannot be undone! Are you sure?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Manager">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="badge bg-info">You</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state py-5">
+            <i class="bi bi-person-badge"></i>
+            <h5>No Other Managers</h5>
+            <p class="text-muted">You're the only manager. Add more managers to help manage the team.</p>
+            <a href="{{ url_for('admin.add_manager') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-2"></i>Add Manager
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

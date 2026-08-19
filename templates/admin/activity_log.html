@@ -1,0 +1,125 @@
+{% extends "admin/layout.html" %}
+
+{% block page_title %}Activity Log{% endblock %}
+
+{% block page_content %}
+<!-- Filters -->
+<div class="card custom-card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Action Type</label>
+                <select class="form-select" name="action">
+                    <option value="">All Actions</option>
+                    <option value="login" {% if request.args.get('action') == 'login' %}selected{% endif %}>Login</option>
+                    <option value="logout" {% if request.args.get('action') == 'logout' %}selected{% endif %}>Logout</option>
+                    <option value="leave_apply" {% if request.args.get('action') == 'leave_apply' %}selected{% endif %}>Leave Applied</option>
+                    <option value="leave_approve" {% if request.args.get('action') == 'leave_approve' %}selected{% endif %}>Leave Approved</option>
+                    <option value="leave_reject" {% if request.args.get('action') == 'leave_reject' %}selected{% endif %}>Leave Rejected</option>
+                    <option value="profile_update" {% if request.args.get('action') == 'profile_update' %}selected{% endif %}>Profile Updated</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">From Date</label>
+                <input type="date" class="form-control" name="from_date" value="{{ request.args.get('from_date', '') }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">To Date</label>
+                <input type="date" class="form-control" name="to_date" value="{{ request.args.get('to_date', '') }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel me-2"></i>Apply Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Activity Log Table -->
+<div class="card custom-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>Activity Log</h6>
+        <span class="badge bg-secondary">{{ activities|length }} entries</span>
+    </div>
+    <div class="card-body p-0">
+        {% if activities %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activity in activities %}
+                    <tr>
+                        <td>
+                            <small>{{ activity.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+                        </td>
+                        <td>
+                            {% if activity.user %}
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle avatar-xs me-2">{{ activity.user.initials }}</div>
+                                <div>
+                                    <small class="fw-medium">{{ activity.user.full_name }}</small>
+                                    <br><small class="text-muted">{{ activity.user.role|title }}</small>
+                                </div>
+                            </div>
+                            {% else %}
+                            <small class="text-muted">System</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if 'login' in activity.action %}
+                                <span class="badge bg-primary">{{ activity.action|replace('_', ' ')|title }}</span>
+                            {% elif 'approve' in activity.action %}
+                                <span class="badge bg-success">{{ activity.action|replace('_', ' ')|title }}</span>
+                            {% elif 'reject' in activity.action %}
+                                <span class="badge bg-danger">{{ activity.action|replace('_', ' ')|title }}</span>
+                            {% elif 'apply' in activity.action %}
+                                <span class="badge bg-info">{{ activity.action|replace('_', ' ')|title }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ activity.action|replace('_', ' ')|title }}</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ activity.description or '-' }}</small></td>
+                        <td><small class="text-muted">{{ activity.ip_address or '-' }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-clock-history text-muted" style="font-size: 3rem;"></i>
+            <h6 class="text-muted mt-3">No activities found</h6>
+            <p class="text-muted">Activities will appear here as users perform actions</p>
+        </div>
+        {% endif %}
+    </div>
+    {% if activities and activities|length > 20 %}
+    <div class="card-footer">
+        <nav aria-label="Activity pagination">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                    <a class="page-link" href="?page={{ page - 1 }}">&laquo;</a>
+                </li>
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                    <a class="page-link" href="?page={{ page + 1 }}">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

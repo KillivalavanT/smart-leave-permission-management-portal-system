@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}500 - Server Error{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-container text-center">
+        <div class="error-code">500</div>
+        <h2 class="mb-3">Server Error</h2>
+        <p class="text-muted mb-4">Something went wrong on our end. Please try again later.</p>
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary">
+                <i class="bi bi-house me-2"></i>Go Home
+            </a>
+            <button onclick="location.reload()" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+.error-container {
+    padding: 3rem;
+}
+
+.error-code {
+    font-size: 8rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}

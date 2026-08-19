@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+
+{% block title %}Login - LPM Portal{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <!-- Left Side - Animated Journey -->
+    <div class="login-left-panel">
+        <!-- Animated Background Elements -->
+        <div class="animated-bg">
+            <div class="gradient-orb orb-1"></div>
+            <div class="gradient-orb orb-2"></div>
+            <div class="gradient-orb orb-3"></div>
+            <div class="floating-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
+                <div class="shape shape-4"></div>
+            </div>
+        </div>
+
+        <div class="left-content">
+            <!-- Logo & Brand -->
+            <div class="brand-section">
+                <div class="brand-logo-box">
+                    <i class="bi bi-layers-fill"></i>
+                </div>
+                <h1 class="brand-name">LPM Portal</h1>
+                <p class="brand-tagline">Smart Leave Permission Management</p>
+            </div>
+
+            <!-- Workflow Journey Animation -->
+            <div class="workflow-journey">
+                <svg class="journey-path-svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#6366f1"/>
+                            <stop offset="50%" stop-color="#8b5cf6"/>
+                            <stop offset="100%" stop-color="#06b6d4"/>
+                        </linearGradient>
+                        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    
+                    <!-- Background Path -->
+                    <path class="path-bg" 
+                          d="M50,50 L350,50 L350,130 L50,130 L50,210 L350,210 L350,290"
+                          fill="none" 
+                          stroke="rgba(255,255,255,0.1)" 
+                          stroke-width="3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+                    
+                    <!-- Animated Path -->
+                    <path class="path-animated" 
+                          d="M50,50 L350,50 L350,130 L50,130 L50,210 L350,210 L350,290"
+                          fill="none" 
+                          stroke="url(#lineGradient)" 
+                          stroke-width="3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          filter="url(#glow)"/>
+                </svg>
+
+                <!-- Journey Nodes -->
+                <div class="journey-nodes-container">
+                    <div class="journey-node node-1" data-step="1">
+                        <div class="node-circle">
+                            <i class="bi bi-file-earmark-plus-fill"></i>
+                        </div>
+                        <div class="node-info">
+                            <span class="node-title">Create</span>
+                            <span class="node-desc">Apply Leave</span>
+                        </div>
+                    </div>
+                    
+                    <div class="journey-node node-2" data-step="2">
+                        <div class="node-circle">
+                            <i class="bi bi-send-fill"></i>
+                        </div>
+                        <div class="node-info">
+                            <span class="node-title">Submit</span>
+                            <span class="node-desc">To Manager</span>
+                        </div>
+                    </div>
+                    
+                    <div class="journey-node node-3" data-step="3">
+                        <div class="node-circle">
+                            <i class="bi bi-person-check-fill"></i>
+                        </div>
+                        <div class="node-info">
+                            <span class="node-title">Review</span>
+                            <span class="node-desc">Processing</span>
+                        </div>
+                    </div>
+                    
+                    <div class="journey-node node-4" data-step="4">
+                        <div class="node-circle">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                        <div class="node-info">
+                            <span class="node-title">Approved</span>
+                            <span class="node-desc">Enjoy!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Moving Particle -->
+                <div class="moving-particle"></div>
+            </div>
+
+            <!-- Status Card -->
+            <div class="status-card">
+                <div class="status-icon">
+                    <i class="bi bi-lightning-charge-fill" id="status-icon"></i>
+                </div>
+                <div class="status-text">
+                    <span class="status-label">Current Step</span>
+                    <p class="status-message" id="status-message">Creating leave request...</p>
+                </div>
+                <div class="status-progress">
+                    <div class="progress-circle">
+                        <svg viewBox="0 0 36 36">
+                            <circle class="progress-bg-circle" cx="18" cy="18" r="15.5"/>
+                            <circle class="progress-fill-circle" cx="18" cy="18" r="15.5" id="progress-circle"/>
+                        </svg>
+                        <span class="progress-percent" id="progress-percent">25%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side - Login Form -->
+    <div class="login-right-panel">
+        <div class="login-form-wrapper">
+            <!-- Role Toggle -->
+            <div class="role-toggle-container">
+                <button type="button" class="role-toggle-btn active" data-role="employee" onclick="switchRole('employee')">
+                    <i class="bi bi-person-fill"></i>
+                    <span>User</span>
+                </button>
+                <button type="button" class="role-toggle-btn" data-role="manager" onclick="switchRole('manager')">
+                    <i class="bi bi-shield-fill"></i>
+                    <span>Admin</span>
+                </button>
+                <div class="toggle-slider"></div>
+            </div>
+
+            <!-- Form Header -->
+            <div class="form-header-section">
+                <div class="form-icon-box">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                </div>
+                <h2 class="form-title" id="login-title">User Login</h2>
+                <p class="form-subtitle" id="login-subtitle">Welcome back! Please enter your credentials</p>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="mb-4">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-info-circle me-2"></i>{{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <!-- Login Form -->
+            <form id="loginForm" method="POST" action="{{ url_for('auth.login') }}" class="login-form">
+                <div class="form-floating-group">
+                    <div class="input-icon-wrapper">
+                        <i class="bi bi-envelope-fill"></i>
+                    </div>
+                    <input type="email" class="form-control custom-input" id="email" name="email" 
+                           placeholder=" " required>
+                    <label for="email">Email Address</label>
+                </div>
+
+                <div class="form-floating-group">
+                    <div class="input-icon-wrapper">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+                    <input type="password" class="form-control custom-input" id="password" name="password" 
+                           placeholder=" " required>
+                    <label for="password">Password</label>
+                    <button type="button" class="password-toggle-btn" onclick="togglePassword()">
+                        <i class="bi bi-eye-fill" id="password-icon"></i>
+                    </button>
+                </div>
+
+                <div class="form-options-row">
+                    <div class="form-check custom-check">
+                        <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                        <label class="form-check-label" for="remember">Remember me</label>
+                    </div>
+                    <a href="{{ url_for('auth.forgot_password') }}" class="forgot-link">
+                        <i class="bi bi-key-fill"></i> Forgot Password?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn btn-login" id="login-btn">
+                    <span class="btn-text">Sign In</span>
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- Register Form (Hidden by default) -->
+            <form id="registerForm" method="POST" action="{{ url_for('auth.register') }}" class="login-form" style="display: none;">
+                <div class="form-floating-group">
+                    <div class="input-icon-wrapper">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <input type="text" class="form-control custom-input" id="reg_name" name="name" 
+                           placeholder=" " required>
+                    <label for="reg_name">Full Name</label>
+                </div>
+
+                <div class="form-floating-group">
+                    <div class="input-icon-wrapper">
+                        <i class="bi bi-envelope-fill"></i>
+                    </div>
+                    <input type="email" class="form-control custom-input" id="reg_email" name="email" 
+                           placeholder=" " required>
+                    <label for="reg_email">Email Address</label>
+                </div>
+
+                <div class="form-floating-group">
+                    <div class="input-icon-wrapper">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <input type="text" class="form-control custom-input" id="reg_department" name="department" 
+                           placeholder=" " required>
+                    <label for="reg_department">Department</label>
+                </div>
+
+                <div class="form-floating-group">
+                    <div class="input-icon-wrapper">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+                    <input type="password" class="form-control custom-input" id="reg_password" name="password" 
+                           placeholder=" " required>
+                    <label for="reg_password">Password</label>
+                    <button type="button" class="password-toggle-btn" onclick="toggleRegPassword()">
+                        <i class="bi bi-eye-fill" id="reg-password-icon"></i>
+                    </button>
+                </div>
+
+                <div class="form-floating-group">
+                    <div class="input-icon-wrapper">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+                    <input type="password" class="form-control custom-input" id="reg_confirm_password" name="confirm_password" 
+                           placeholder=" " required>
+                    <label for="reg_confirm_password">Confirm Password</label>
+                </div>
+
+                <button type="submit" class="btn btn-login">
+                    <span class="btn-text">Create Account</span>
+                    <i class="bi bi-person-plus-fill"></i>
+                </button>
+            </form>
+
+            <!-- Toggle Section -->
+            <div class="register-section" id="register-section">
+                <div class="divider">
+                    <span id="toggle-text">New to LPM Portal?</span>
+                </div>
+                <button type="button" class="btn btn-register" id="toggle-form-btn" onclick="toggleForm()">
+                    <i class="bi bi-person-plus-fill" id="toggle-icon"></i>
+                    <span id="toggle-btn-text">Create New Account</span>
+                </button>
+            </div>
+
+            <!-- Admin Notice -->
+            <div class="admin-notice" id="admin-notice" style="display: none;">
+                <i class="bi bi-shield-exclamation"></i>
+                <span>Manager accounts are created by system administrators only</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchRole(role) {
+    const employeeBtn = document.querySelector('[data-role="employee"]');
+    const managerBtn = document.querySelector('[data-role="manager"]');
+    const slider = document.querySelector('.toggle-slider');
+    const loginTitle = document.getElementById('login-title');
+    const loginSubtitle = document.getElementById('login-subtitle');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const loginBtn = document.getElementById('login-btn');
+    const registerSection = document.getElementById('register-section');
+    const adminNotice = document.getElementById('admin-notice');
+    const rightPanel = document.querySelector('.login-right-panel');
+    const formIcon = document.querySelector('.form-icon-box');
+    const toggleText = document.getElementById('toggle-text');
+    const toggleBtnText = document.getElementById('toggle-btn-text');
+    const toggleIcon = document.getElementById('toggle-icon');
+
+    // Reset to login form when switching roles
+    isRegisterMode = false;
+    loginForm.style.display = 'block';
+    registerForm.style.display = 'none';
+    toggleText.textContent = 'New to LPM Portal?';
+    toggleBtnText.textContent = 'Create New Account';
+    toggleIcon.className = 'bi bi-person-plus-fill';
+
+    if (role === 'employee') {
+        employeeBtn.classList.add('active');
+        managerBtn.classList.remove('active');
+        slider.style.transform = 'translateX(0)';
+        loginTitle.textContent = 'Employee Login';
+        loginSubtitle.textContent = 'Welcome back! Please enter your credentials';
+        loginForm.action = "{{ url_for('auth.login') }}";
+        loginBtn.innerHTML = '<span class="btn-text">Sign In</span><i class="bi bi-arrow-right"></i>';
+        registerSection.style.display = 'block';
+        adminNotice.style.display = 'none';
+        rightPanel.classList.remove('manager-mode');
+        formIcon.innerHTML = '<i class="bi bi-box-arrow-in-right"></i>';
+    } else {
+        managerBtn.classList.add('active');
+        employeeBtn.classList.remove('active');
+        slider.style.transform = 'translateX(100%)';
+        loginTitle.textContent = 'Manager Login';
+        loginSubtitle.textContent = 'Secure access to admin dashboard';
+        loginForm.action = "{{ url_for('auth.admin_login') }}";
+        loginBtn.innerHTML = '<span class="btn-text">Secure Login</span><i class="bi bi-shield-check"></i>';
+        registerSection.style.display = 'none';
+        adminNotice.style.display = 'flex';
+        rightPanel.classList.add('manager-mode');
+        formIcon.innerHTML = '<i class="bi bi-shield-lock-fill"></i>';
+    }
+}
+
+function togglePassword() {
+    const field = document.getElementById('password');
+    const icon = document.getElementById('password-icon');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('bi-eye-fill');
+        icon.classList.add('bi-eye-slash-fill');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('bi-eye-slash-fill');
+        icon.classList.add('bi-eye-fill');
+    }
+}
+
+function toggleRegPassword() {
+    const field = document.getElementById('reg_password');
+    const icon = document.getElementById('reg-password-icon');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('bi-eye-fill');
+        icon.classList.add('bi-eye-slash-fill');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('bi-eye-slash-fill');
+        icon.classList.add('bi-eye-fill');
+    }
+}
+
+let isRegisterMode = false;
+
+function toggleForm() {
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const formTitle = document.getElementById('login-title');
+    const formSubtitle = document.getElementById('login-subtitle');
+    const formIcon = document.querySelector('.form-icon-box');
+    const toggleText = document.getElementById('toggle-text');
+    const toggleBtnText = document.getElementById('toggle-btn-text');
+    const toggleIcon = document.getElementById('toggle-icon');
+    
+    isRegisterMode = !isRegisterMode;
+    
+    if (isRegisterMode) {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+        formTitle.textContent = 'Create Account';
+        formSubtitle.textContent = 'Join LPM Portal and start managing your leaves';
+        formIcon.innerHTML = '<i class="bi bi-person-plus-fill"></i>';
+        toggleText.textContent = 'Already have an account?';
+        toggleBtnText.textContent = 'Sign In';
+        toggleIcon.className = 'bi bi-box-arrow-in-right';
+    } else {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        formTitle.textContent = 'Employee Login';
+        formSubtitle.textContent = 'Welcome back! Please enter your credentials';
+        formIcon.innerHTML = '<i class="bi bi-box-arrow-in-right"></i>';
+        toggleText.textContent = 'New to LPM Portal?';
+        toggleBtnText.textContent = 'Create New Account';
+        toggleIcon.className = 'bi bi-person-plus-fill';
+    }
+}
+
+// Journey Animation
+document.addEventListener('DOMContentLoaded', function() {
+    const pathAnimated = document.querySelector('.path-animated');
+    const nodes = document.querySelectorAll('.journey-node');
+    const particle = document.querySelector('.moving-particle');
+    const statusIcon = document.getElementById('status-icon');
+    const statusMessage = document.getElementById('status-message');
+    const progressCircle = document.getElementById('progress-circle');
+    const progressPercent = document.getElementById('progress-percent');
+    
+    if (!pathAnimated) return;
+    
+    const pathLength = pathAnimated.getTotalLength();
+    pathAnimated.style.strokeDasharray = pathLength;
+    pathAnimated.style.strokeDashoffset = pathLength;
+    
+    const circumference = 2 * Math.PI * 15.5;
+    if (progressCircle) {
+        progressCircle.style.strokeDasharray = circumference;
+        progressCircle.style.strokeDashoffset = circumference;
+    }
+    
+    const steps = [
+        { icon: 'bi-file-earmark-plus-fill', message: 'Creating leave request...', percent: 25 },
+        { icon: 'bi-send-fill', message: 'Submitting to manager...', percent: 50 },
+        { icon: 'bi-person-check-fill', message: 'Manager reviewing...', percent: 75 },
+        { icon: 'bi-check-circle-fill', message: 'Leave Approved! 🎉', percent: 100 }
+    ];
+    
+    let currentStep = 0;
+    
+    function animateStep() {
+        const step = steps[currentStep];
+        const targetOffset = pathLength - (pathLength * (step.percent / 100));
+        
+        // Animate path
+        pathAnimated.style.transition = 'stroke-dashoffset 1.2s ease-out';
+        pathAnimated.style.strokeDashoffset = targetOffset;
+        
+        // Update nodes
+        nodes.forEach((node, idx) => {
+            if (idx <= currentStep) {
+                node.classList.add('active');
+            } else {
+                node.classList.remove('active');
+            }
+        });
+        
+        // Update status
+        if (statusIcon) statusIcon.className = 'bi ' + step.icon;
+        if (statusMessage) statusMessage.textContent = step.message;
+        if (progressPercent) progressPercent.textContent = step.percent + '%';
+        
+        // Update progress circle
+        if (progressCircle) {
+            const offset = circumference - (circumference * step.percent / 100);
+            progressCircle.style.transition = 'stroke-dashoffset 1.2s ease-out';
+            progressCircle.style.strokeDashoffset = offset;
+        }
+        
+        // Move particle
+        if (particle) {
+            const positions = [
+                { left: '10%', top: '12%' },
+                { left: '85%', top: '12%' },
+                { left: '10%', top: '62%' },
+                { left: '85%', top: '88%' }
+            ];
+            const pos = positions[currentStep];
+            particle.style.left = pos.left;
+            particle.style.top = pos.top;
+        }
+        
+        currentStep++;
+        
+        if (currentStep >= steps.length) {
+            setTimeout(() => {
+                currentStep = 0;
+                pathAnimated.style.transition = 'none';
+                pathAnimated.style.strokeDashoffset = pathLength;
+                if (progressCircle) {
+                    progressCircle.style.transition = 'none';
+                    progressCircle.style.strokeDashoffset = circumference;
+                }
+                nodes.forEach(node => node.classList.remove('active'));
+                if (particle) {
+                    particle.style.left = '10%';
+                    particle.style.top = '12%';
+                }
+                setTimeout(animateStep, 300);
+            }, 2500);
+        } else {
+            setTimeout(animateStep, 1800);
+        }
+    }
+    
+    setTimeout(animateStep, 800);
+});
+</script>
+{% endblock %}

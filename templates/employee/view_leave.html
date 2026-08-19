@@ -1,0 +1,167 @@
+{% extends "employee/layout.html" %}
+
+{% block page_title %}Leave Request Details{% endblock %}
+
+{% block page_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Leave Details Card -->
+        <div class="card custom-card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">{{ leave.request_id }}</h5>
+                    <small class="text-muted">Applied on {{ leave.created_at|dateformat('%d %B %Y') }}</small>
+                </div>
+                <span class="status-badge status-{{ leave.status }} fs-6">
+                    {{ leave.status|title }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Leave Type</label>
+                        {% set leave_info = leave_types.get(leave.leave_type, {}) %}
+                        <p class="mb-0 fw-semibold">
+                            <i class="bi {{ leave_info.get('icon', 'bi-calendar') }} text-{{ leave_info.get('color', 'primary') }} me-2"></i>
+                            {{ leave_info.get('name', leave.leave_type) }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Duration</label>
+                        <p class="mb-0 fw-semibold">
+                            {{ leave.start_date|dateformat('%d %b %Y') }} - {{ leave.end_date|dateformat('%d %b %Y') }}
+                            <span class="badge bg-primary ms-2">{{ leave.total_days|int }} day(s)</span>
+                        </p>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted small">Reason</label>
+                        <p class="mb-0">{{ leave.reason }}</p>
+                    </div>
+                    
+                    {% if leave.status != 'pending' %}
+                    <div class="col-12">
+                        <hr>
+                        <div class="approval-info">
+                            <label class="text-muted small">
+                                {% if leave.status == 'approved' %}Approved{% else %}Rejected{% endif %} By
+                            </label>
+                            <p class="mb-1 fw-semibold">
+                                {% if leave.approver %}
+                                {{ leave.approver.full_name }}
+                                {% else %}
+                                Manager
+                                {% endif %}
+                                <small class="text-muted">on {{ leave.approval_date|dateformat('%d %b %Y') }}</small>
+                            </p>
+                            {% if leave.approval_remarks %}
+                            <p class="mb-0 text-muted fst-italic">"{{ leave.approval_remarks }}"</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('employee.leave_history') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back
+                    </a>
+                    {% if leave.can_cancel() %}
+                    <form action="{{ url_for('employee.cancel_leave', leave_id=leave.id) }}" method="POST"
+                          onsubmit="return confirm('Are you sure you want to cancel this request?')">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-x-lg me-1"></i>Cancel Request
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% if leave.generated_letter %}
+                    <a href="{{ url_for('api.download_letter', leave_id=leave.id) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-download me-1"></i>Download Letter
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Generated Letter -->
+        {% if leave.generated_letter %}
+        <div class="card custom-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-file-text me-2"></i>Leave Letter</h5>
+                <button class="btn btn-sm btn-outline-secondary" onclick="copyToClipboard()">
+                    <i class="bi bi-clipboard me-1"></i>Copy
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="letter-preview" id="letterContent">{{ leave.generated_letter }}</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Status Timeline -->
+        <div class="card custom-card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-diagram-3 me-2"></i>Status Timeline</h6>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item completed">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h6>Application Submitted</h6>
+                            <small class="text-muted">{{ leave.created_at|dateformat('%d %b %Y, %H:%M') }}</small>
+                        </div>
+                    </div>
+                    
+                    {% if leave.status == 'pending' %}
+                    <div class="timeline-item active">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h6>Pending Approval</h6>
+                            <small class="text-muted">Waiting for manager review</small>
+                        </div>
+                    </div>
+                    {% elif leave.status == 'approved' %}
+                    <div class="timeline-item completed">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h6>Approved</h6>
+                            <small class="text-muted">{{ leave.approval_date|dateformat('%d %b %Y, %H:%M') }}</small>
+                        </div>
+                    </div>
+                    {% elif leave.status == 'rejected' %}
+                    <div class="timeline-item rejected">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h6>Rejected</h6>
+                            <small class="text-muted">{{ leave.approval_date|dateformat('%d %b %Y, %H:%M') }}</small>
+                        </div>
+                    </div>
+                    {% elif leave.status == 'cancelled' %}
+                    <div class="timeline-item cancelled">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h6>Cancelled</h6>
+                            <small class="text-muted">By employee</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script>
+function copyToClipboard() {
+    const text = document.getElementById('letterContent').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Letter copied to clipboard!');
+    });
+}
+</script>
+{% endblock %}

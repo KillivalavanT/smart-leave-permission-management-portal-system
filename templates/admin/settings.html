@@ -1,0 +1,294 @@
+{% extends "admin/layout.html" %}
+
+{% block page_title %}Settings{% endblock %}
+
+{% block page_content %}
+<div class="row">
+    <div class="col-lg-3">
+        <!-- Settings Navigation -->
+        <div class="card custom-card mb-4">
+            <div class="card-body p-0">
+                <nav class="nav flex-column nav-pills">
+                    <a class="nav-link active" data-bs-toggle="pill" href="#company-settings">
+                        <i class="bi bi-building me-2"></i>Company Settings
+                    </a>
+                    <a class="nav-link" data-bs-toggle="pill" href="#leave-settings">
+                        <i class="bi bi-calendar3 me-2"></i>Leave Settings
+                    </a>
+                    <a class="nav-link" data-bs-toggle="pill" href="#notification-settings">
+                        <i class="bi bi-bell me-2"></i>Notifications
+                    </a>
+                    <a class="nav-link" data-bs-toggle="pill" href="#security-settings">
+                        <i class="bi bi-shield-lock me-2"></i>Security
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="tab-content">
+            <!-- Company Settings -->
+            <div class="tab-pane fade show active" id="company-settings">
+                <div class="card custom-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-building me-2"></i>Company Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('admin.settings') }}">
+                            <input type="hidden" name="setting_type" value="company">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Company Name</label>
+                                    <input type="text" class="form-control" name="company_name" 
+                                           value="{{ settings.company_name or config.COMPANY_NAME }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Company Email</label>
+                                    <input type="email" class="form-control" name="company_email" 
+                                           value="{{ settings.company_email or '' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Company Phone</label>
+                                    <input type="tel" class="form-control" name="company_phone" 
+                                           value="{{ settings.company_phone or '' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Timezone</label>
+                                    <select class="form-select" name="timezone">
+                                        <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                                        <option value="UTC">UTC</option>
+                                        <option value="America/New_York">America/New_York (EST)</option>
+                                        <option value="Europe/London">Europe/London (GMT)</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Company Address</label>
+                                    <textarea class="form-control" name="company_address" rows="2">{{ settings.company_address or '' }}</textarea>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leave Settings -->
+            <div class="tab-pane fade" id="leave-settings">
+                <div class="card custom-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-calendar3 me-2"></i>Leave Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('admin.settings') }}">
+                            <input type="hidden" name="setting_type" value="leave">
+                            
+                            <h6 class="mb-3">Annual Leave Quota</h6>
+                            <div class="row g-3 mb-4">
+                                {% for leave_type, days in leave_types.items() %}
+                                <div class="col-md-4">
+                                    <label class="form-label">{{ leave_type|title }} Leave</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" 
+                                               name="leave_{{ leave_type }}" 
+                                               value="{{ settings.get('leave_' + leave_type, days) }}" min="0">
+                                        <span class="input-group-text">days</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <hr class="my-4">
+
+                            <h6 class="mb-3">Leave Policies</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Minimum Notice Period</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" name="notice_period" 
+                                               value="{{ settings.notice_period or 1 }}" min="0">
+                                        <span class="input-group-text">days</span>
+                                    </div>
+                                    <small class="text-muted">Days in advance for leave application</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Maximum Consecutive Leave</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" name="max_consecutive" 
+                                               value="{{ settings.max_consecutive or 10 }}" min="1">
+                                        <span class="input-group-text">days</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="allow_half_day" 
+                                               id="allow_half_day" {% if settings.allow_half_day %}checked{% endif %}>
+                                        <label class="form-check-label" for="allow_half_day">
+                                            Allow half-day leave applications
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="carry_forward" 
+                                               id="carry_forward" {% if settings.carry_forward %}checked{% endif %}>
+                                        <label class="form-check-label" for="carry_forward">
+                                            Allow leave carry forward to next year
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="tab-pane fade" id="notification-settings">
+                <div class="card custom-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-bell me-2"></i>Notification Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('admin.settings') }}">
+                            <input type="hidden" name="setting_type" value="notification">
+                            
+                            <div class="mb-4">
+                                <h6 class="mb-3">Email Notifications</h6>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="email_on_apply" 
+                                           id="email_on_apply" {% if settings.email_on_apply %}checked{% endif %}>
+                                    <label class="form-check-label" for="email_on_apply">
+                                        Send email when leave is applied
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="email_on_approve" 
+                                           id="email_on_approve" {% if settings.email_on_approve %}checked{% endif %}>
+                                    <label class="form-check-label" for="email_on_approve">
+                                        Send email when leave is approved
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="email_on_reject" 
+                                           id="email_on_reject" {% if settings.email_on_reject %}checked{% endif %}>
+                                    <label class="form-check-label" for="email_on_reject">
+                                        Send email when leave is rejected
+                                    </label>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="mb-4">
+                                <h6 class="mb-3">System Notifications</h6>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="notify_pending" 
+                                           id="notify_pending" {% if settings.notify_pending != false %}checked{% endif %}>
+                                    <label class="form-check-label" for="notify_pending">
+                                        Notify managers about pending requests daily
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="notify_balance" 
+                                           id="notify_balance" {% if settings.notify_balance %}checked{% endif %}>
+                                    <label class="form-check-label" for="notify_balance">
+                                        Notify employees when leave balance is low
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="tab-pane fade" id="security-settings">
+                <div class="card custom-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Security Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('admin.settings') }}">
+                            <input type="hidden" name="setting_type" value="security">
+                            
+                            <div class="mb-4">
+                                <h6 class="mb-3">Password Policy</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Minimum Password Length</label>
+                                        <input type="number" class="form-control" name="min_password_length" 
+                                               value="{{ settings.min_password_length or 8 }}" min="6">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Password Expiry</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="password_expiry" 
+                                                   value="{{ settings.password_expiry or 90 }}" min="0">
+                                            <span class="input-group-text">days</span>
+                                        </div>
+                                        <small class="text-muted">0 for never expire</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="mb-4">
+                                <h6 class="mb-3">Session Settings</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Session Timeout</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="session_timeout" 
+                                                   value="{{ settings.session_timeout or 30 }}" min="5">
+                                            <span class="input-group-text">minutes</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="mb-4">
+                                <h6 class="mb-3">Admin Secret Code</h6>
+                                <p class="text-muted small">This code is required for first-time admin setup</p>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Current Admin Secret Code</label>
+                                        <input type="password" class="form-control" value="********" disabled>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">New Admin Secret Code</label>
+                                        <input type="password" class="form-control" name="admin_secret" 
+                                               placeholder="Leave blank to keep current">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

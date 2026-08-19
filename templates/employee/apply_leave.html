@@ -1,0 +1,232 @@
+{% extends "employee/layout.html" %}
+
+{% block page_title %}Request Leave{% endblock %}
+
+{% block page_content %}
+<div class="apply-leave-container">
+    <!-- Header Section -->
+    <div class="apply-leave-header-section">
+        <div class="header-icon">
+            <i class="bi bi-calendar-plus"></i>
+        </div>
+        <div class="header-text">
+            <h1>Request Time Off</h1>
+            <p>Submit your leave request and we'll notify you once it's reviewed</p>
+        </div>
+    </div>
+    
+    <!-- Main Form Card -->
+    <div class="apply-leave-form-card">
+        <form method="POST" action="{{ url_for('employee.apply_leave') }}" id="leaveForm">
+            <!-- Step 1: Leave Type Selection -->
+            <div class="form-step">
+                <div class="step-header">
+                    <span class="step-number">1</span>
+                    <div class="step-info">
+                        <h3>Select Leave Type</h3>
+                        <p>Choose the type of leave you need</p>
+                    </div>
+                </div>
+                <div class="leave-type-select-wrapper">
+                    <select class="form-control leave-type-dropdown" id="leave_type" name="leave_type" required>
+                        <option value="">-- Select Leave Type --</option>
+                        {% for key, leave in leave_types.items() %}
+                        <option value="{{ key }}">{{ leave.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Step 2: Date Selection -->
+            <div class="form-step">
+                <div class="step-header">
+                    <span class="step-number">2</span>
+                    <div class="step-info">
+                        <h3>Select Dates</h3>
+                        <p>Pick your start and end dates</p>
+                    </div>
+                </div>
+                <div class="date-selection-grid">
+                    <div class="date-input-group">
+                        <label for="start_date">
+                            <i class="bi bi-calendar-event"></i>
+                            Start Date
+                        </label>
+                        <input type="date" class="form-control" id="start_date" name="start_date" 
+                               min="{{ today }}" required>
+                    </div>
+                    <div class="date-input-group">
+                        <label for="end_date">
+                            <i class="bi bi-calendar-event"></i>
+                            End Date
+                        </label>
+                        <input type="date" class="form-control" id="end_date" name="end_date" 
+                               min="{{ today }}" required>
+                    </div>
+                    <div class="days-counter">
+                        <span class="days-value" id="total_days">0</span>
+                        <span class="days-label">Days</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 3: Reason -->
+            <div class="form-step">
+                <div class="step-header">
+                    <span class="step-number">3</span>
+                    <div class="step-info">
+                        <h3>Provide Details</h3>
+                        <p>Brief description of your leave reason</p>
+                    </div>
+                </div>
+                <div class="reason-input-wrapper">
+                    <textarea class="form-control reason-textarea" id="reason" name="reason" rows="4" 
+                              placeholder="Please provide a brief explanation for your leave request..."
+                              required minlength="10"></textarea>
+                    <span class="char-counter"><span id="charCount">0</span>/500</span>
+                </div>
+            </div>
+            
+            <!-- Step 4: AI Letter (Optional) -->
+            <div class="form-step ai-section">
+                <div class="step-header">
+                    <span class="step-number ai-badge">
+                        <i class="bi bi-stars"></i>
+                    </span>
+                    <div class="step-info">
+                        <h3>AI Generated Letter <span class="optional-tag">Optional</span></h3>
+                        <p>Let AI create a professional leave letter for you</p>
+                    </div>
+                </div>
+                <div class="ai-generator">
+                    <button type="button" class="btn-generate" id="generateLetterBtn">
+                        <i class="bi bi-magic"></i>
+                        <span>Generate Professional Letter</span>
+                    </button>
+                    <div class="letter-preview-container" id="letterContainer" style="display: none;">
+                        <div class="letter-preview" id="letterPreview"></div>
+                        <div class="letter-actions">
+                            <button type="button" class="btn-letter-action" onclick="copyLetter()">
+                                <i class="bi bi-clipboard"></i> Copy
+                            </button>
+                            <button type="button" class="btn-letter-action" onclick="editLetter()">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                        </div>
+                    </div>
+                    <textarea name="generated_letter" id="generated_letter" style="display: none;"></textarea>
+                </div>
+            </div>
+            
+            <!-- Submit Actions -->
+            <div class="form-actions">
+                <a href="{{ url_for('employee.dashboard') }}" class="btn-cancel">
+                    <i class="bi bi-x-lg"></i>
+                    Cancel
+                </a>
+                <button type="submit" class="btn-submit">
+                    <i class="bi bi-send-fill"></i>
+                    Submit Request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script>
+// Character counter
+document.getElementById('reason').addEventListener('input', function() {
+    document.getElementById('charCount').textContent = this.value.length;
+});
+
+// Calculate total days
+function calculateDays() {
+    const start = document.getElementById('start_date').value;
+    const end = document.getElementById('end_date').value;
+    
+    if (start && end) {
+        const startDate = new Date(start);
+        const endDate = new Date(end);
+        const diff = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+        
+        if (diff > 0) {
+            document.getElementById('total_days').textContent = diff;
+        } else {
+            document.getElementById('total_days').textContent = '0';
+        }
+    }
+}
+
+document.getElementById('start_date').addEventListener('change', function() {
+    document.getElementById('end_date').min = this.value;
+    calculateDays();
+});
+
+document.getElementById('end_date').addEventListener('change', calculateDays);
+
+// Generate AI Letter
+document.getElementById('generateLetterBtn').addEventListener('click', async function() {
+    const leaveType = document.getElementById('leave_type').value;
+    const startDate = document.getElementById('start_date').value;
+    const endDate = document.getElementById('end_date').value;
+    const reason = document.getElementById('reason').value;
+    
+    if (!leaveType || !startDate || !endDate || !reason) {
+        alert('Please fill in all fields before generating the letter.');
+        return;
+    }
+    
+    this.disabled = true;
+    this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
+    
+    try {
+        const response = await fetch('/api/generate-letter', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ leave_type: leaveType, start_date: startDate, end_date: endDate, reason: reason })
+        });
+        
+        const data = await response.json();
+        
+        if (data.letter) {
+            document.getElementById('letterPreview').textContent = data.letter;
+            document.getElementById('generated_letter').value = data.letter;
+            document.getElementById('letterContainer').style.display = 'block';
+        }
+    } catch (error) {
+        alert('Failed to generate letter. Please try again.');
+    }
+    
+    this.disabled = false;
+    this.innerHTML = '<i class="bi bi-magic"></i><span>Generate Professional Letter</span>';
+});
+
+function copyLetter() {
+    const letter = document.getElementById('generated_letter').value;
+    navigator.clipboard.writeText(letter);
+    alert('Letter copied to clipboard!');
+}
+
+function editLetter() {
+    const letter = document.getElementById('generated_letter').value;
+    const textarea = document.getElementById('letterPreview');
+    textarea.contentEditable = true;
+    textarea.focus();
+    
+    textarea.addEventListener('blur', function() {
+        document.getElementById('generated_letter').value = this.textContent;
+    });
+}
+
+// Form validation
+document.getElementById('leaveForm').addEventListener('submit', function(e) {
+    if (!document.getElementById('leave_type').value) {
+        e.preventDefault();
+        alert('Please select a leave type.');
+        return;
+    }
+});
+</script>
+{% endblock %}
